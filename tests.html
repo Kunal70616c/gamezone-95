@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GAMEZONE_95 tests</title>
+  <style>
+    body { font-family: Consolas, monospace; margin: 16px; background: #fff; color: #111; }
+    h1 { font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>GAMEZONE_95 in-browser tests</h1>
+  <div id="results"></div>
+
+  <!-- App scripts (all except app.js), in load order. Missing files are tolerated. -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/fallback-games.js"></script>
+  <script src="js/games.js"></script>
+  <script src="data/game-sales.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/interactions.js"></script>
+  <script src="js/refresh.js"></script>
+
+  <!-- Test runner and test files -->
+  <script src="js/test-runner.js"></script>
+  <script src="js/tests/api.tests.js"></script>
+  <script src="js/tests/games.tests.js"></script>
+  <script src="js/tests/dashboard.tests.js"></script>
+  <script src="js/tests/refresh.tests.js"></script>
+  <script src="js/tests/smoke.tests.js"></script>
+
+  <script>
+    // Run after every script has loaded or failed (missing files only log a console error).
+    window.addEventListener('load', function () {
+      window.GZ.testRunner.run(document.getElementById('results'));
+    });
+  </script>
+</body>
+</html>

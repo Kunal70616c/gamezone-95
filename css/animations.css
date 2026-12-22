@@ -1,0 +1,194 @@
+/* GAMEZONE_95 animations and CRT effects.
+   Uses the shared variables from style.css: --bg --primary --secondary --accent --highlight --text.
+   Effects are attached to body pseudo-elements so no extra markup is needed. */
+
+/* ---------- Animated grid background (behind content) ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--secondary, #7b2ff7) 1px, transparent 1px),
+    linear-gradient(90deg, var(--secondary, #7b2ff7) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  animation: grid-scroll 6s linear infinite;
+}
+
+@keyframes grid-scroll {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 0 40px, 40px 0; }
+}
+
+/* ---------- CRT scanline overlay (never blocks clicks) ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+  animation: scanline-drift 8s linear infinite;
+}
+
+@keyframes scanline-drift {
+  from { background-position: 0 0; }
+  to   { background-position: 0 16px; }
+}
+
+/* ---------- CRT flicker (subtle, whole page) ---------- */
+main,
+.site-header,
+.site-footer {
+  animation: crt-flicker 6s infinite;
+}
+
+@keyframes crt-flicker {
+  0%, 92%, 100% { opacity: 1; }
+  93%           { opacity: 0.96; }
+  94%           { opacity: 1; }
+  96%           { opacity: 0.97; }
+  97%           { opacity: 1; }
+}
+
+/* ---------- Glitch heading ---------- */
+.hero-title,
+.glitch {
+  position: relative;
+  animation: glitch-text 3s infinite steps(1);
+}
+
+@keyframes glitch-text {
+  0%, 90%, 100% {
+    text-shadow: 0 0 8px var(--primary, #0ff);
+    transform: translate(0, 0);
+  }
+  91% {
+    text-shadow: -3px 0 var(--accent, #f0f), 3px 0 var(--highlight, #ff0);
+    transform: translate(-2px, 1px);
+  }
+  93% {
+    text-shadow: 3px 0 var(--accent, #f0f), -3px 0 var(--highlight, #ff0);
+    transform: translate(2px, -1px);
+  }
+  95% {
+    text-shadow: -2px 1px var(--primary, #0ff), 2px -1px var(--accent, #f0f);
+    transform: translate(0, 1px);
+  }
+}
+
+/* ---------- ONLINE status blink ---------- */
+.status-indicator[data-online="true"] .status-dot,
+.status-indicator[data-online="true"] #status-text {
+  animation: online-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes online-blink {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+/* ---------- Pixel-block loader fill ---------- */
+.loader-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.loader-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--primary, #0ff) 0,
+    var(--primary, #0ff) 10px,
+    transparent 10px,
+    transparent 12px
+  );
+  animation: loader-fill 2s steps(10, end) infinite;
+}
+
+@keyframes loader-fill {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+/* ---------- Card cover zoom on hover/focus ---------- */
+.game-card,
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-card .card-cover,
+.game-card .game-cover,
+.game-card .cover,
+.card .card-cover {
+  overflow: hidden;
+}
+
+.game-card img,
+.card img {
+  transition: transform 0.35s ease;
+}
+
+.game-card:hover img,
+.game-card:focus-within img,
+.card:hover img,
+.card:focus-within img {
+  transform: scale(1.08);
+}
+
+/* ---------- Reduced motion: stop glitch, flicker, grid and scanline animation ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  main,
+  .site-header,
+  .site-footer,
+  .hero-title,
+  .glitch,
+  .loader-bar::after {
+    animation: none;
+  }
+
+  .hero-title,
+  .glitch {
+    text-shadow: none;
+    transform: none;
+  }
+
+  .loader-bar::after {
+    width: 100%;
+  }
+
+  .status-indicator[data-online="true"] .status-dot,
+  .status-indicator[data-online="true"] #status-text {
+    animation: none;
+  }
+
+  .game-card,
+  .card,
+  .game-card img,
+  .card img {
+    transition: none;
+  }
+
+  .game-card:hover img,
+  .game-card:focus-within img,
+  .card:hover img,
+  .card:focus-within img {
+    transform: none;
+  }
+}

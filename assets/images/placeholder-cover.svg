@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 32 18" shape-rendering="crispEdges" role="img" aria-label="No cover image available">
+  <rect width="32" height="18" fill="#090914"/>
+  <path d="M0 0h32v1H0zM0 17h32v1H0zM0 0h1v18H0zM31 0h1v18h-1z" fill="#A855F7"/>
+  <!-- pixel game controller -->
+  <path d="M9 6h14v1H9zM8 7h16v1H8zM7 8h18v4H7zM8 12h4v1H8zM20 12h4v1h-4zM8 13h3v1H8zM21 13h3v1h-3z" fill="#A855F7"/>
+  <path d="M9 9h4v1H9zM10 8h2v3h-2z" fill="#00F5FF"/>
+  <rect x="19" y="8" width="2" height="2" fill="#FF3CAC"/>
+  <rect x="22" y="10" width="2" height="2" fill="#FFE66D"/>
+  <rect x="15" y="9" width="2" height="1" fill="#F5F5F5"/>
+  <!-- NO IMAGE bars -->
+  <path d="M10 15h12v1H10z" fill="#00F5FF" opacity=".5"/>
+</svg>

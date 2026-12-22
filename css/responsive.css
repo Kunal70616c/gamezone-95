@@ -1,0 +1,166 @@
+/* GAMEZONE_95 responsive layer. Loaded after style.css and animations.css.
+   Breakpoints: desktop >= 1024px, tablet 768-1023px, mobile < 768px, small phone <= 480px.
+   Requirements: 3.8, 5.9, 16.1-16.6 */
+
+/* ---------- Base safety (all widths, from 320px) ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, svg, video, canvas { max-width: 100%; }
+.header-inner, .footer-inner, .controls, .control-group, .stat-panels,
+.charts, .chart-box, .terminal, .games-grid { min-width: 0; }
+.section, .terminal, .chart-box, .stat-panel { max-width: 100%; }
+.stat-value, .franchise-list li, .about-list li, .footer-inner p,
+.notice, .error-panel, .loader-message { overflow-wrap: anywhere; }
+
+/* Charts resize with their container (16.3). Chart.js needs a positioned,
+   sized wrapper and a canvas that does not force its own width. */
+.chart-canvas-wrap { position: relative; width: 100%; max-width: 100%; min-width: 0; height: 360px; }
+.chart-canvas-wrap canvas { display: block; width: 100% !important; max-width: 100%; height: 100% !important; }
+.table-fallback { max-width: 100%; overflow-x: auto; }
+
+/* ---------- Desktop (>= 1024px) ---------- */
+@media (min-width: 1024px) {
+  .games-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .stat-panels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Tablet (768px - 1023px) ---------- */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts { grid-template-columns: minmax(0, 1fr); }
+  .header-inner { flex-wrap: wrap; row-gap: 0.5rem; }
+  .site-nav ul { flex-wrap: wrap; }
+  .chart-canvas-wrap { height: 340px; }
+}
+
+/* Menu toggle is hidden and nav is shown at 768px and up (3.8). */
+@media (min-width: 768px) {
+  .menu-toggle { display: none; }
+  .site-nav { display: block; }
+}
+
+/* ---------- Mobile (< 768px) ---------- */
+@media (max-width: 767.98px) {
+  body { font-size: 14px; line-height: 1.5; }
+  p, li, label, input, select, button, .btn, td, th { font-size: max(14px, 1em); }
+
+  /* Header: logo + toggle on the first row, collapsible nav, then info. */
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .logo { font-size: 1rem; }
+  .menu-toggle {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+    cursor: pointer;
+  }
+  .menu-bar { display: block; width: 22px; height: 3px; background: currentColor; }
+
+  /* Collapsed by default; opened by aria-expanded="true" on #menu-toggle. */
+  .site-nav { display: none; flex: 1 0 100%; order: 3; }
+  #menu-toggle[aria-expanded="true"] ~ .site-nav { display: block; }
+  .site-nav ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .site-nav a { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 0.75rem; }
+
+  .header-info { flex: 1 0 100%; order: 4; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.8125rem; }
+
+  /* Sections */
+  .section { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .hero-title { font-size: clamp(1.5rem, 9vw, 2.5rem); overflow-wrap: anywhere; }
+  .hero-subtitle { font-size: 0.875rem; }
+  .hero-actions { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .section-title { font-size: clamp(1.1rem, 5.5vw, 1.5rem); overflow-wrap: anywhere; }
+
+  /* Controls stack */
+  .controls, .control-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .control-group > select, .control-group > input[type="search"] { flex: 1 1 100%; width: 100%; max-width: 100%; }
+  .filter-btn { flex: 1 1 auto; }
+
+  /* One-column card grid (16.2) */
+  .games-grid { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+
+  /* Sales */
+  .stat-panels { grid-template-columns: minmax(0, 1fr); }
+  .charts { grid-template-columns: minmax(0, 1fr); }
+  .chart-canvas-wrap { height: 300px; }
+  .chart-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chart-controls .btn { flex: 1 1 auto; }
+  .franchise-list { padding-left: 1.25rem; }
+
+  .footer-inner { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .pixel-decor { flex-wrap: wrap; }
+
+  /* Modal fits the screen */
+  #modal-root [role="dialog"], #modal-root .modal {
+    width: calc(100vw - 1.5rem);
+    max-width: 100%;
+    max-height: calc(100vh - 1.5rem);
+    overflow-y: auto;
+  }
+}
+
+/* ---------- Small phones (<= 480px, including 320px) ---------- */
+@media (max-width: 480px) {
+  .chart-canvas-wrap { height: 260px; }
+  .stat-value { font-size: clamp(1.1rem, 7vw, 1.5rem); }
+  .refresh-group, .meta-group { flex-direction: column; align-items: flex-start; }
+  .terminal { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .btn { max-width: 100%; white-space: normal; }
+}
+
+/* ---------- Touch devices: 44x44 targets (16.5) ---------- */
+@media (hover: none), (pointer: coarse) {
+  .btn, .filter-btn, button, .menu-toggle, .skip-link,
+  .site-nav a, .logo, select, input[type="search"], input[type="text"],
+  [data-top-n], [data-filter], .loader-retry, #refresh-btn, #view-all-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .btn, .filter-btn, button { padding-left: 0.875rem; padding-right: 0.875rem; }
+  .logo { display: inline-flex; align-items: center; }
+  select, input[type="search"], input[type="text"] { font-size: 16px; } /* avoid iOS zoom */
+  .game-card, [data-game-id] { min-height: 44px; }
+  .footer-inner a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* ---------- No hover: details always visible (5.9, 16.6) ---------- */
+@media (hover: none), (pointer: coarse) {
+  .game-card .card-details, .game-card .card-extra, .game-card .card-more,
+  .game-card .card-overlay, .game-card .game-details, .game-card [data-details],
+  .game-card .card-hover {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    max-height: none !important;
+    height: auto !important;
+    pointer-events: auto;
+    position: static;
+    display: block;
+  }
+  /* Hover-only zoom/glow does nothing useful on touch. */
+  .game-card:hover img, .game-card:hover .card-cover { transform: none; }
+}
+
+/* ---------- Landscape phones: keep header compact ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero { min-height: 0; padding-top: 1rem; padding-bottom: 1rem; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

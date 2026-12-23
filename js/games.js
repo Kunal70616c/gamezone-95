@@ -7,12 +7,15 @@
   'use strict';
   window.GZ = window.GZ || {};
 
+
   // ---------------------------------------------------------------
   // Pure normalization helpers (no DOM access)
   // ---------------------------------------------------------------
 
+
   var DAY_MS = 86400000;
   var DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
 
   /** Parses 'YYYY-MM-DD' into UTC midnight ms. Returns null when invalid. */
   function parseDateOnly(value) {
@@ -27,6 +30,7 @@
     }
     return ms;
   }
+
 
   /**
    * Converts a "today" argument to UTC-midnight ms of its calendar date.
@@ -45,6 +49,7 @@
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   }
 
+
   /** Maps a RAWG platform name to a platform family, or null. */
   function groupPlatform(name) {
     if (typeof name !== 'string') return null;
@@ -61,12 +66,14 @@
     return null;
   }
 
+
   /** RELEASED when before today, UPCOMING when today or later, TBA when no valid date. */
   function computeStatus(releaseDate, today) {
     var rel = parseDateOnly(releaseDate);
     if (rel === null) return 'TBA';
     return rel < toDayMs(today) ? 'RELEASED' : 'UPCOMING';
   }
+
 
   /** Whole calendar days from today to releaseDate (negative when past, null when no valid date). */
   function daysUntil(releaseDate, today) {
@@ -75,9 +82,11 @@
     return Math.round((rel - toDayMs(today)) / DAY_MS);
   }
 
+
   function nonEmptyString(v) {
     return typeof v === 'string' && v.trim() !== '' ? v.trim() : null;
   }
+
 
   function namesOf(list, pick) {
     var out = [];
@@ -90,12 +99,15 @@
     return out;
   }
 
+
   /** RAWG game object -> normalized Game (see design.md Data Models). */
   function normalizeGame(raw, opts) {
     raw = raw && typeof raw === 'object' ? raw : {};
     opts = opts || {};
 
+
     var releaseDate = parseDateOnly(raw.released) !== null ? raw.released.trim() : null;
+
 
     var platforms = [];
     var rawPlatforms = Array.isArray(raw.platforms) ? raw.platforms : [];
@@ -106,14 +118,18 @@
       if (group !== null && platforms.indexOf(group) === -1) platforms.push(group);
     }
 
+
     var genres = namesOf(raw.genres).filter(function (g, idx, arr) { return arr.indexOf(g) === idx; });
+
 
     var devs = namesOf(raw.developers);
     var pubs = namesOf(raw.publishers);
     var developer = devs.length ? devs[0] : (pubs.length ? pubs[0] : null);
 
+
     var title = nonEmptyString(raw.name) || nonEmptyString(raw.title) || 'Untitled';
     var id = raw.id !== undefined && raw.id !== null ? raw.id : title;
+
 
     return {
       id: id,
@@ -128,6 +144,7 @@
       source: opts.source || 'LIVE'
     };
   }
+
 
   // ---------------------------------------------------------------
   // Filtering, sorting, genre options and diffing (pure, no DOM)
@@ -219,25 +236,28 @@
   // ---------------------------------------------------------------
   // Upcoming games: fetch, cache and fallback chain
   // ---------------------------------------------------------------
-  var RAWG_BASE = 'https://api.rawg.io/api/games';
+  var API_BASE = (cfg().API_BASE_URL || '/api') + '/games';
   var UPCOMING_CACHE_KEY = 'gz95:upcoming';
   var DETAILS_CACHE_PREFIX = 'gz95:game:';
 
+
   function cfg() { return (window.GZ && window.GZ.CONFIG) || {}; }
+
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function formatLocalDate(d) {
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
+
   /** Builds the RAWG upcoming-games URL: today .. ~1 year ahead, ordered by release date. */
   function buildUpcomingUrl(apiKey, now) {
     var start = now instanceof Date ? now : new Date();
     var end = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate());
-    return RAWG_BASE + '?key=' + encodeURIComponent(apiKey) +
-      '&dates=' + formatLocalDate(start) + ',' + formatLocalDate(end) +
+    return API_BASE + '?dates=' + encodeURIComponent(formatLocalDate(start) + ',' + formatLocalDate(end)) +
       '&ordering=released&page_size=' + (cfg().PAGE_SIZE || 40);
   }
+
 
   /** Copies a game list, tagging each game with the data source. */
   function tagSource(list, source) {
@@ -249,7 +269,9 @@
     });
   }
 
+
   function isNonEmptyList(v) { return Array.isArray(v) && v.length > 0; }
+
 
   /**
    * Decides which data to show. Fallback chain, first usable wins:
@@ -268,6 +290,7 @@
     var cached = deps.cacheEntry && isNonEmptyList(deps.cacheEntry.value) ? deps.cacheEntry.value : null;
     var fallback = isNonEmptyList(deps.fallback) ? deps.fallback : [];
 
+
     function useFallbacks(error) {
       var res;
       if (cached) res = { games: tagSource(cached, 'CACHED'), source: 'CACHED' };
@@ -275,6 +298,7 @@
       if (error) res.error = error;
       return res;
     }
+
 
     if (!hasKey || typeof deps.fetchLive !== 'function') {
       return Promise.resolve(useFallbacks(null));
@@ -289,13 +313,15 @@
     });
   }
 
+
   /** Requests and normalizes upcoming games from RAWG. Rejects on API failure. */
-  function fetchUpcomingLive(apiKey) {
-    return window.GZ.api.fetchJson(buildUpcomingUrl(apiKey)).then(function (data) {
+  function fetchUpcomingLive() {
+    return window.GZ.api.fetchJson(buildUpcomingUrl()).then(function (data) {
       var results = data && Array.isArray(data.results) ? data.results : [];
       return results.map(function (r) { return normalizeGame(r, { source: 'LIVE' }); });
     });
   }
+
 
   /**
    * Cache-aware, deduplicated upcoming-games fetch. Resolves {games, source}.
@@ -308,13 +334,14 @@
     var config = cfg();
     var entry = A.cacheGet(UPCOMING_CACHE_KEY);
 
+
     if (!force && entry && isNonEmptyList(entry.value) && A.isFresh(entry, config.CACHE_TTL_MS || 60000)) {
       return Promise.resolve({ games: tagSource(entry.value, 'CACHED'), source: 'CACHED' });
     }
     return A.dedupe('upcoming' + (force ? ':force' : ''), function () {
       return resolveUpcoming({
-        apiKey: config.RAWG_API_KEY,
-        fetchLive: function () { return fetchUpcomingLive(config.RAWG_API_KEY); },
+        apiKey: config.API_BASE_URL,
+        fetchLive: function () { return fetchUpcomingLive(); },
         cacheEntry: entry,
         fallback: window.GZ.FALLBACK_GAMES
       }).then(function (res) {
@@ -323,6 +350,7 @@
       });
     });
   }
+
 
   /**
    * Fetches full details (description, developers, publishers) for one game on demand
@@ -339,10 +367,9 @@
       return Promise.resolve(entry.value);
     }
     var stale = entry && entry.value ? entry.value : null;
-    var apiKey = config.RAWG_API_KEY;
-    if (typeof apiKey !== 'string' || apiKey.trim() === '') return Promise.resolve(stale);
+    if (!config.API_BASE_URL) return Promise.resolve(stale);
     return A.dedupe(key, function () {
-      var url = RAWG_BASE + '/' + encodeURIComponent(id) + '?key=' + encodeURIComponent(apiKey);
+      var url = (config.API_BASE_URL || '/api') + '/games/' + encodeURIComponent(id);
       return A.fetchJson(url).then(function (raw) {
         var game = normalizeGame(raw, { source: 'LIVE' });
         A.cacheSet(key, game);
@@ -351,10 +378,12 @@
     });
   }
 
+
   // ---------------------------------------------------------------
   // Card rendering (DOM). All API text is inserted with textContent.
   // ---------------------------------------------------------------
   var PLACEHOLDER_COVER = 'assets/images/placeholder-cover.svg';
+
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -362,6 +391,7 @@
     if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
   }
+
 
   /** Status label and badge class for a game. */
   function statusInfo(game, today) {
@@ -372,6 +402,7 @@
     return { label: 'TBA', cls: 'badge-upcoming', days: null };
   }
 
+
   /**
    * Builds one game card element.
    * opts: {onActivate(game, cardEl), today}. Enter/Space/click call onActivate.
@@ -381,11 +412,13 @@
     game = game || {};
     var info = statusInfo(game, opts.today);
 
+
     var card = el('article', 'game-card');
     card.setAttribute('data-id', String(game.id));
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', 'View details for ' + (game.title || 'game'));
+
 
     var cover = el('div', 'card-cover');
     var img = document.createElement('img');
@@ -407,23 +440,28 @@
     cover.appendChild(img);
     card.appendChild(cover);
 
+
     var body = el('div', 'card-body');
     body.appendChild(el('h3', 'card-title', game.title));
+
 
     var badge = el('span', 'status-badge ' + info.cls, info.label);
     body.appendChild(badge);
     if (game.source === 'SAMPLE') body.appendChild(el('span', 'status-badge badge-sample', 'SAMPLE'));
+
 
     body.appendChild(el('p', 'release-date', game.releaseDate || 'TBA'));
     if (game.status === 'UPCOMING' && info.days !== null && info.days > 0) {
       body.appendChild(el('p', 'card-meta card-countdown', info.days + (info.days === 1 ? ' DAY' : ' DAYS') + ' REMAINING'));
     }
 
+
     if (Array.isArray(game.platforms) && game.platforms.length) {
       var plats = el('p', 'card-platforms');
       game.platforms.forEach(function (p) { plats.appendChild(el('span', 'platform-tag', p)); });
       body.appendChild(plats);
     }
+
 
     var details = el('div', 'card-details');
     if (Array.isArray(game.genres) && game.genres.length) {
@@ -434,6 +472,7 @@
     }
     body.appendChild(details);
     card.appendChild(body);
+
 
     function activate() { if (typeof opts.onActivate === 'function') opts.onActivate(game, card); }
     card.addEventListener('click', activate);
@@ -448,6 +487,7 @@
     return card;
   }
 
+
   /** Appends n skeleton placeholder cards (replacing current content). */
   function renderSkeletons(container, n) {
     if (!container) return;
@@ -460,6 +500,7 @@
       container.appendChild(s);
     }
   }
+
 
   function setEmptyState(opts, show) {
     var empty = opts.emptyEl || document.getElementById('upcoming-empty');
@@ -477,6 +518,7 @@
     empty.hidden = !show;
   }
 
+
   /**
    * Keyed (data-id) diff render. Only added/removed/changed cards touch the DOM;
    * unchanged cards stay in place; nothing happens when the list is unchanged.
@@ -488,6 +530,7 @@
     var result = { added: 0, removed: 0, changed: 0, touched: false };
     if (!container) return result;
 
+
     var list = [], seen = {};
     (Array.isArray(games) ? games : []).forEach(function (g) {
       if (!g || seen[g.id]) return;
@@ -496,6 +539,7 @@
     });
     var limit = typeof opts.visibleCount === 'number' && opts.visibleCount >= 0 ? Math.floor(opts.visibleCount) : list.length;
     var next = list.slice(0, limit);
+
 
     // Remove anything that is not a keyed card (skeletons, stale markup).
     var nodes = {}, stray = [];
@@ -509,6 +553,7 @@
       prev = Object.keys(nodes).map(function (k) { return nodes[k]._gzGame; }).filter(Boolean);
     }
 
+
     var diff = diffGames(prev, next);
     var orderSame = true;
     var kids = container.children;
@@ -516,6 +561,7 @@
     else for (var i = 0; i < next.length; i++) {
       if (kids[i].getAttribute('data-id') !== String(next[i].id)) { orderSame = false; break; }
     }
+
 
     if (diff.added.length || diff.removed.length || diff.changed.length || !orderSame) {
       diff.removed.forEach(function (g) {
@@ -531,6 +577,7 @@
       });
       diff.added.forEach(function (g) { nodes[String(g.id)] = createCard(g, opts); });
 
+
       var cursor = container.firstChild;
       next.forEach(function (g) {
         var node = nodes[String(g.id)];
@@ -544,10 +591,12 @@
       result.touched = true;
     }
 
+
     container._gzGames = next;
     setEmptyState(opts, next.length === 0);
     return result;
   }
+
 
   // ---------------------------------------------------------------
   // Game detail modal (DOM). All text is inserted with textContent.
@@ -555,6 +604,7 @@
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
     'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   var modalState = null;
+
 
   /** Plain text from a string that may contain HTML (parsed inertly, never executed). */
   function stripTags(s) {
@@ -569,12 +619,14 @@
     return String(text || '').replace(/\s+\n/g, '\n').trim();
   }
 
+
   function modalRow(label, value) {
     var row = el('p', 'modal-row');
     row.appendChild(el('strong', 'modal-label', label + ': '));
     row.appendChild(el('span', 'modal-value', value));
     return row;
   }
+
 
   function fillModalBody(body, game, descState) {
     while (body.firstChild) body.removeChild(body.firstChild);
@@ -601,6 +653,7 @@
     }
   }
 
+
   function trapTab(e, dialog) {
     var nodes = Array.prototype.filter.call(dialog.querySelectorAll(FOCUSABLE), function (n) { return !n.hidden; });
     if (!nodes.length) { e.preventDefault(); dialog.focus(); return; }
@@ -617,6 +670,7 @@
     }
   }
 
+
   /**
    * Opens the detail dialog for a game inside #modal-root. Any open modal is closed first.
    * opener: element that regains focus on close. opts.onModalChange(bool) reports open/close.
@@ -629,6 +683,7 @@
     opts = opts || {};
     game = game || {};
 
+
     var overlay = el('div', 'modal-overlay');
     var dialog = el('div', 'modal-dialog');
     dialog.setAttribute('role', 'dialog');
@@ -637,14 +692,17 @@
     var titleId = 'modal-title-' + String(game.id).replace(/[^A-Za-z0-9_-]/g, '_');
     dialog.setAttribute('aria-labelledby', titleId);
 
+
     var closeBtn = el('button', 'btn modal-close', 'CLOSE');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Close game details');
     dialog.appendChild(closeBtn);
 
+
     var title = el('h2', 'modal-title', game.title || 'Untitled');
     title.id = titleId;
     dialog.appendChild(title);
+
 
     var coverWrap = el('div', 'modal-cover');
     var img = document.createElement('img');
@@ -660,14 +718,17 @@
     coverWrap.appendChild(img);
     dialog.appendChild(coverWrap);
 
+
     var body = el('div', 'modal-body');
     dialog.appendChild(body);
     overlay.appendChild(dialog);
+
 
     var needsDetails = !(typeof game.description === 'string' && game.description.trim() !== '') ||
       !(typeof game.developer === 'string' && game.developer.trim() !== '');
     var canFetch = needsDetails && window.GZ.games && typeof window.GZ.games.fetchGameDetails === 'function';
     fillModalBody(body, game, canFetch ? 'loading' : 'idle');
+
 
     var state = {
       root: root, overlay: overlay, dialog: dialog, opener: opener || null,
@@ -675,6 +736,7 @@
       prevOverflow: document.body.style.overflow, closed: false
     };
     modalState = state;
+
 
     state.onKeydown = function (e) {
       if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeModal(); }
@@ -687,11 +749,13 @@
     closeBtn.addEventListener('click', state.onCloseClick);
     state.closeBtn = closeBtn;
 
+
     root.appendChild(overlay);
     document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
     closeBtn.focus();
     if (state.onModalChange) state.onModalChange(true);
+
 
     if (canFetch) {
       var p;
@@ -712,6 +776,7 @@
     return dialog;
   }
 
+
   /** Closes the open modal, removes its listeners, unlocks scroll and restores focus. */
   function closeModal() {
     var state = modalState;
@@ -729,10 +794,12 @@
     if (state.onModalChange) state.onModalChange(false);
   }
 
+
   // ---------------------------------------------------------------
   // Upcoming controls controller (DOM): filters, sort, search, show all.
   // ---------------------------------------------------------------
   var SEARCH_DEBOUNCE_MS = 250;
+
 
   /**
    * Wires the upcoming-games controls and grid.
@@ -756,6 +823,7 @@
     var initialCount = cfg().INITIAL_VISIBLE_CARDS || 12;
     var debounceMs = typeof opts.debounceMs === 'number' ? Math.min(opts.debounceMs, 300) : SEARCH_DEBOUNCE_MS;
 
+
     var state = { platform: 'ALL', genre: 'ALL', sort: 'asc', search: '', showAll: false };
     var games = [];
     var timer = null;
@@ -763,11 +831,13 @@
     var listenerOpts = ac ? { signal: ac.signal } : false;
     var destroyed = false;
 
+
     function listen(target, type, fn) { if (target) target.addEventListener(type, fn, listenerOpts); }
     function notify() { if (typeof opts.onChange === 'function') opts.onChange(copyState()); }
     function copyState() {
       return { platform: state.platform, genre: state.genre, sort: state.sort, search: state.search, showAll: state.showAll };
     }
+
 
     function syncPlatformButtons() {
       platformBtns.forEach(function (b) {
@@ -776,6 +846,7 @@
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
+
 
     /** Rebuilds genre options from data, keeping the selection when still available. */
     function rebuildGenres() {
@@ -795,6 +866,7 @@
       });
       genreSel.value = state.genre;
     }
+
 
     function render() {
       if (destroyed) return;
@@ -817,6 +889,7 @@
       }
     }
 
+
     function reset() {
       if (timer !== null) { clearTimeout(timer); timer = null; }
       state.platform = 'ALL';
@@ -832,6 +905,7 @@
       notify();
     }
 
+
     function setGames(next, source) {
       if (destroyed) return;
       games = Array.isArray(next) ? next : [];
@@ -839,6 +913,7 @@
       rebuildGenres();
       render();
     }
+
 
     platformBtns.forEach(function (b) {
       listen(b, 'click', function () {
@@ -876,11 +951,13 @@
       notify();
     });
 
+
     function destroy() {
       destroyed = true;
       if (timer !== null) { clearTimeout(timer); timer = null; }
       if (ac) ac.abort();
     }
+
 
     syncPlatformButtons();
     if (typeof opts.getGames === 'function') {
@@ -888,8 +965,10 @@
       if (Array.isArray(initial) && initial.length) setGames(initial);
     }
 
+
     return { setGames: setGames, getState: copyState, reset: reset, render: render, destroy: destroy };
   }
+
 
   // ---------------------------------------------------------------
   // Public API. Later tasks add their functions here.
@@ -914,6 +993,7 @@
     closeModal: closeModal,
     initUpcomingControls: initUpcomingControls
   };
+
 
   window.GZ.games = window.GZ.games || {};
   for (var key in api) {

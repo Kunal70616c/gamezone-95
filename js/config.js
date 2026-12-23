@@ -2,7 +2,7 @@
   'use strict';
   window.GZ = window.GZ || {};
   window.GZ.CONFIG = {
-    RAWG_API_KEY: '',            // get one free at https://rawg.io/apidocs
+    API_BASE_URL: '/api',
     REFRESH_INTERVAL_MS: 120000,
     CACHE_TTL_MS: 60000,
     REQUEST_TIMEOUT_MS: 10000,

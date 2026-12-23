@@ -1,0 +1,17 @@
+{
+  "name": "gamezone-95-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Node.js server and RAWG API proxy for GAMEZONE_95",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

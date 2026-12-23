@@ -1,3 +1,4 @@
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,11 +9,13 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/refinements.css">
 </head>
 <body>
 <!--
   STABLE HOOKS (ids and data-attributes) used by CSS, js/games.js, js/dashboard.js,
   js/interactions.js, js/refresh.js and js/app.js. Do not rename without updating them.
+
 
   Header:    #site-header, #site-nav, #menu-toggle (aria-expanded), [data-nav-link="home|upcoming|sales|about"],
              #clock, #date, #status-indicator (data-online="true|false"), #status-text, #system-status
@@ -32,13 +35,16 @@
 -->
 <a class="skip-link" href="#main">Skip to content</a>
 
+
 <header id="site-header" class="site-header">
   <div class="header-inner">
     <a class="logo" href="#home" data-nav-link="home" aria-label="GAMEZONE_95 home">GAMEZONE_95</a>
 
+
     <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation menu">
       <span class="menu-bar"></span><span class="menu-bar"></span><span class="menu-bar"></span>
     </button>
+
 
     <nav id="site-nav" class="site-nav" aria-label="Main navigation">
       <ul>
@@ -48,6 +54,7 @@
         <li><a href="#about" data-nav-link="about">ABOUT</a></li>
       </ul>
     </nav>
+
 
     <div class="header-info">
       <span id="clock" class="clock" aria-label="Current time">00:00:00</span>
@@ -61,6 +68,7 @@
   </div>
 </header>
 
+
 <main id="main">
   <!-- HOME -->
   <section id="home" class="section hero" aria-labelledby="home-title">
@@ -72,9 +80,11 @@
     </div>
   </section>
 
+
   <!-- UPCOMING GAMES -->
   <section id="upcoming" class="section" aria-labelledby="upcoming-title">
     <h2 id="upcoming-title" class="section-title">UPCOMING GAMES</h2>
+
 
     <div id="upcoming-controls" class="controls">
       <div class="control-group" role="group" aria-label="Filter by platform">
@@ -85,11 +95,13 @@
         <button type="button" class="btn filter-btn" data-filter="platform" data-value="Nintendo Switch" aria-pressed="false">Nintendo Switch</button>
       </div>
 
+
       <div class="control-group">
         <label for="genre-filter">GENRE</label>
         <select id="genre-filter" data-filter="genre">
           <option value="ALL">ALL</option>
         </select>
+
 
         <label for="sort-order">SORT</label>
         <select id="sort-order" data-sort="release">
@@ -97,9 +109,11 @@
           <option value="desc">RELEASE DATE: LATEST FIRST</option>
         </select>
 
+
         <label for="search-input">SEARCH</label>
         <input id="search-input" type="search" data-role="search" placeholder="SEARCH TITLE..." autocomplete="off" maxlength="100">
       </div>
+
 
       <div class="control-group refresh-group">
         <button id="refresh-btn" type="button" class="btn">REFRESH NOW</button>
@@ -107,11 +121,13 @@
         <span id="paused-indicator" class="paused-indicator" hidden>PAUSED</span>
       </div>
 
+
       <div class="control-group meta-group">
         <span class="data-source">SOURCE: <span id="data-source">--</span></span>
         <span class="last-updated">LAST UPDATED: <span id="last-updated">--</span></span>
       </div>
     </div>
+
 
     <div id="upcoming-loader" class="loader" role="status" aria-live="polite" hidden>
       <div class="loader-bar" id="upcoming-loader-bar" aria-hidden="true"></div>
@@ -120,28 +136,34 @@
     </div>
     <p id="upcoming-message" class="notice" role="status" aria-live="polite" hidden></p>
 
+
     <div id="games-grid" class="games-grid"></div>
     <p id="upcoming-empty" class="empty-state" hidden>NO GAMES FOUND.</p>
+
 
     <div class="view-all">
       <button id="view-all-btn" type="button" class="btn btn-primary">VIEW ALL GAMES</button>
     </div>
   </section>
 
+
   <!-- SALES ANALYTICS -->
   <section id="sales" class="section" aria-labelledby="sales-title">
     <div class="terminal">
       <h2 id="sales-title" class="section-title">GAME SALES DATABASE // ALL TIME</h2>
+
 
       <div id="sales-loader" class="loader" role="status" aria-live="polite" hidden>
         <div class="loader-bar" id="sales-loader-bar" aria-hidden="true"></div>
         <p class="loader-message">UPDATING GAME SALES...</p>
       </div>
 
+
       <div id="sales-error" class="error-panel" role="alert" hidden>
         <p class="error-message">SALES DATABASE FAILED TO LOAD.</p>
         <button id="sales-retry-btn" type="button" class="btn">RETRY</button>
       </div>
+
 
       <div id="sales-content">
         <div class="stat-panels">
@@ -163,21 +185,25 @@
           </div>
         </div>
 
+
         <div class="franchises">
           <h3 class="subsection-title">TOP-SELLING FRANCHISES</h3>
           <ol id="franchise-list" class="franchise-list"></ol>
         </div>
+
 
         <p class="source-notice">
           SOURCE: <span id="sales-source">Video Game Sales dataset</span>.
           <span id="sales-notice">Historical sales figures may be estimates or incomplete.</span>
         </p>
 
+
         <div class="chart-controls" role="group" aria-label="Number of top games shown">
           <button type="button" class="btn is-active" data-top-n="10" aria-pressed="true">TOP 10</button>
           <button type="button" class="btn" data-top-n="15" aria-pressed="false">TOP 15</button>
           <button type="button" class="btn" data-top-n="20" aria-pressed="false">TOP 20</button>
         </div>
+
 
         <div class="charts">
           <div class="chart-box">
@@ -190,15 +216,17 @@
           </div>
         </div>
 
+
         <div id="sales-table-fallback" class="table-fallback" hidden></div>
       </div>
     </div>
   </section>
 
+
   <!-- ABOUT -->
   <section id="about" class="section" aria-labelledby="about-title">
     <h2 id="about-title" class="section-title">ABOUT</h2>
-    <p>GAMEZONE_95 is a retro dashboard for upcoming video game releases and all-time game sales. It is a static page that runs directly from your file system.</p>
+    <p>GAMEZONE_95 is a retro dashboard for upcoming video game releases and all-time game sales. It runs locally through a lightweight Node.js server; RAWG credentials stay on the server and are never sent to the browser.</p>
     <h3 class="subsection-title">DATA SOURCES</h3>
     <ul class="about-list">
       <li><strong>Upcoming games:</strong> <a href="https://rawg.io/apidocs" target="_blank" rel="noopener noreferrer">RAWG Video Games Database API</a>. Without an API key, the page shows clearly labelled SAMPLE data.</li>
@@ -207,6 +235,7 @@
     <p class="about-caveat">NOTE: Historical sales figures are estimates and may be incomplete. They are shown as published in the dataset and are never altered.</p>
   </section>
 </main>
+
 
 <footer id="site-footer" class="site-footer">
   <div class="footer-inner">
@@ -225,7 +254,9 @@
   </div>
 </footer>
 
+
 <div id="modal-root"></div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="data/game-sales.js"></script>

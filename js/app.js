@@ -5,10 +5,13 @@
 (function () {
   'use strict';
 
+
   window.GZ = window.GZ || {};
+
 
   var SALES_CACHE_KEY = 'gz95:sales';
   var SKELETON_COUNT = 6;
+
 
   var ctx = {
     destroyShell: null,
@@ -23,16 +26,20 @@
   var tornDown = false;
   var refreshAbort = null; // removes the REFRESH NOW click listener on teardown
 
+
   function byId(id) { return document.getElementById(id); }
+
 
   function hasApiKey() {
     var cfg = window.GZ.CONFIG || {};
-    return typeof cfg.RAWG_API_KEY === 'string' && cfg.RAWG_API_KEY.trim() !== '';
+    return typeof cfg.API_BASE_URL === 'string' && cfg.API_BASE_URL.trim() !== '';
   }
+
 
   function errText(e, fallback) {
     return e && e.message ? String(e.message) : fallback;
   }
+
 
   /* Notice below the upcoming controls (textContent only). */
   function setUpcomingNotice(text) {
@@ -47,9 +54,11 @@
     }
   }
 
+
   function noKeyNotice() {
-    return 'NO RAWG API KEY CONFIGURED. SHOWING SAMPLE DATA. SEE README.md (SETUP: RAWG API KEY) TO ENABLE LIVE RELEASES.';
+    return 'LOCAL API PROXY IS NOT CONFIGURED. SHOWING SAMPLE DATA.';
   }
+
 
   function applyUpcoming(res, skipRender) {
     ctx.games = res.games;
@@ -64,12 +73,14 @@
     else setUpcomingNotice('');
   }
 
+
   function loadUpcoming() {
     var loader = ctx.upcomingLoader;
     var grid = byId('games-grid');
     if (loader) loader.show();
     if (grid && window.GZ.loader) window.GZ.loader.renderSkeletons(grid, SKELETON_COUNT);
     if (loader) loader.stage('fetch-upcoming');
+
 
     return window.GZ.games.fetchUpcoming().then(function (res) {
       if (tornDown) return;
@@ -83,16 +94,19 @@
     });
   }
 
+
   function readCachedSales() {
     var entry = window.GZ.api.cacheGet(SALES_CACHE_KEY);
     return entry && entry.value && Array.isArray(entry.value.games) ? entry.value : null;
   }
+
 
   function loadSales() {
     var D = window.GZ.dashboard;
     var loader = ctx.salesLoader;
     D.hideSalesError();
     if (loader) { loader.show(); loader.stage('update-sales'); }
+
 
     return D.loadSalesData().then(function (data) {
       window.GZ.api.cacheSet(SALES_CACHE_KEY, data); // Req 8.4
@@ -112,13 +126,16 @@
     });
   }
 
+
   function setText(el, text) {
     if (el && el.textContent !== text) el.textContent = text;
   }
 
+
   function isOffline() {
     return typeof navigator !== 'undefined' && navigator.onLine === false;
   }
+
 
   /* True when the new list differs from what is on screen (ids, content or source label). */
   function hasChanges(prevGames, prevSource, res) {
@@ -127,10 +144,12 @@
     return d.added.length > 0 || d.removed.length > 0 || d.changed.length > 0;
   }
 
+
   /* Creates and starts the auto-refresh manager (Req 11.3-11.5, 11.9, 11.13, 12.5-12.11, 13.1, 13.2, 14.7). */
   function startRefresh() {
     var GZ = window.GZ;
     if (ctx.refreshManager || tornDown || !GZ.refresh || !GZ.games) return ctx.refreshManager;
+
 
     var cfg = GZ.CONFIG || {};
     var countdownEl = byId('refresh-countdown');
@@ -138,13 +157,17 @@
     var btn = byId('refresh-btn');
     var loader = ctx.upcomingLoader;
 
+
     function secs(ms) { return Math.max(0, Math.ceil(ms / 1000)); }
 
+
     refreshAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
 
     var manager = GZ.refresh.createRefreshManager({
       intervalMs: cfg.REFRESH_INTERVAL_MS,
       isInteracting: function () { return ctx.tracker.isInteracting(); },
+
 
       // Network step. Runs only when the manager's gates are open (see refresh.js):
       //  - hidden tab or active interaction: countdown is frozen ("pause"), so no fetch starts;
@@ -171,6 +194,7 @@
         });
       },
 
+
       // Called every tick (and on visibility/interaction changes): countdown and PAUSED label.
       onTick: function (s) {
         var paused = s.phase === 'paused' || s.phase === 'fetchingHeld';
@@ -184,9 +208,11 @@
         }
       },
 
+
       onStateChange: function (s) {
         if (btn) btn.disabled = !!s.inFlight; // a request in flight is never duplicated
       },
+
 
       // Deferred-update logic lives in the manager: while interacting the result waits in
       // pendingUpdate, and this callback only runs once interaction has ended.
@@ -200,6 +226,7 @@
         }
       },
 
+
       // Failure keeps the displayed games and shows a non-blocking line (Req 12.9).
       onError: function (e) {
         if (tornDown) return;
@@ -209,15 +236,18 @@
       }
     });
 
+
     if (btn) {
       btn.addEventListener('click', function () { manager.refreshNow(); },
         refreshAbort ? { signal: refreshAbort.signal } : undefined);
     }
 
+
     ctx.refreshManager = manager; // tracker.onChange now forwards to notifyInteractionChange
     manager.start();
     return manager;
   }
+
 
   function teardown() {
     if (tornDown) return;
@@ -230,10 +260,13 @@
     try { if (ctx.destroyShell) ctx.destroyShell(); } catch (e) { /* ignore */ }
   }
 
+
   function init() {
     var GZ = window.GZ;
 
+
     ctx.destroyShell = GZ.shell.init();
+
 
     // Interactive_Area: the upcoming section (controls and grid). Fall back to <main>.
     var area = byId('upcoming') || byId('main') || document.body;
@@ -246,23 +279,29 @@
     });
     var isInteracting = function () { return ctx.tracker.isInteracting(); };
 
+
     var upEl = byId('upcoming-loader');
     var salesEl = byId('sales-loader');
     if (upEl) ctx.upcomingLoader = GZ.loader.createLoader(upEl, { isInteracting: isInteracting });
     if (salesEl) ctx.salesLoader = GZ.loader.createLoader(salesEl, { isInteracting: isInteracting });
 
+
     ctx.controls = GZ.games.initUpcomingControls({
       onModalChange: function (open) { ctx.tracker.setModal(open); }
     });
 
+
     if (!hasApiKey()) setUpcomingNotice(noKeyNotice());
+
 
     loadUpcoming();
     loadSales();
     startRefresh();
 
+
     window.addEventListener('pagehide', teardown);
   }
+
 
   window.GZ.app = {
     startRefresh: startRefresh,
@@ -271,6 +310,7 @@
     teardown: teardown,
     getContext: function () { return ctx; }
   };
+
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
